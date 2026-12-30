@@ -14,7 +14,7 @@ button:hover{filter:brightness(1.06);transform:translateY(-2px)}
 button:active{transform:translateY(3px);box-shadow:inset 0 -3px #14295a24,0 1px var(--ink)}
 button:focus-visible{outline:4px solid #ff9e38;outline-offset:5px}
 [hidden]{display:none!important}
-#world,#menu,#shade,#play{position:fixed;inset:0;width:100%;height:100%}
+#world,#menu,#shade,#play{position:fixed;top:0;left:0;inset:0;width:100%;height:100%}
 #world{display:block}
 #menu,#play,header{pointer-events:none}
 button{pointer-events:auto}
@@ -78,7 +78,7 @@ section{margin:auto;width:min(470px,100%);padding:19px 21px 23px}
 #book{display:flex;gap:6px;margin-bottom:14px}
 #book button{font-size:15px;flex:1;padding:0 3px;height:39px;border-radius:10px;border-width:2px}
 #book .selected{background:#ffda4c;box-shadow:0 3px var(--ink),inset 0 -3px #efad27}
-#guide{max-height:43dvh;overflow:auto;padding:0 3px}
+#guide{max-height:43vh;max-height:43dvh;overflow:auto;padding:0 3px}
 #guide p{font-size:15px}
 #guide .row{padding:8px 0;border-bottom:1px dashed #c1cfe7;line-height:1.6;font-size:15px}
 #guide .row b{margin-right:8px}
@@ -91,7 +91,7 @@ section{margin:auto;width:min(470px,100%);padding:19px 21px 23px}
 .tip{color:#385080;font-size:14px;line-height:1.6}
 #body .meterMsg{padding:9px;border-radius:12px;background:#daeaff;font-size:15px}
 @media(max-width:500px){#life svg{width:21px;height:21px}#help{font-size:14px;padding:0 9px}#hint{font-size:14px}section{padding:15px 13px 18px}#cast{font-size:16px;min-width:98px;padding:0 12px 3px}#score{font-size:13px}#pts{font-size:21px}#meter{top:calc(max(env(safe-area-inset-top),var(--edge)) + 42px)}}
-@media(max-height:550px){#meter{top:12px;left:22%;width:21%;font-size:12px;gap:4px}#meter i{height:9px}#dock{width:min(60%,410px);bottom:5px}#cast{height:36px}#energy div{font-size:13px}.fuel{height:11px}#life svg{width:19px;height:18px}#guide{max-height:37dvh}#shade h2{margin:0 0 5px}section{padding:11px 14px 16px}.pick{margin:7px 0;padding:7px}.pick strong{font-size:15px;margin-bottom:1px}.pick i{height:35px}#shade{padding:6px}}
+@media(max-height:550px){#meter{top:12px;left:22%;width:21%;font-size:12px;gap:4px}#meter i{height:9px}#dock{width:min(60%,410px);bottom:5px}#cast{height:36px}#energy div{font-size:13px}.fuel{height:11px}#life svg{width:19px;height:18px}#guide{max-height:37vh;max-height:37dvh}#shade h2{margin:0 0 5px}section{padding:11px 14px 16px}.pick{margin:7px 0;padding:7px}.pick strong{font-size:15px;margin-bottom:1px}.pick i{height:35px}#shade{padding:6px}}
 
 #practice{height:clamp(36px,5.6vh,48px);border-radius:24px;gap:6px;box-shadow:0 3px var(--ink),inset 0 -3px #c7dbf6;font-size:clamp(14px,2.1vh,19px);background:#fffbf1}
 #practice svg{width:1.25em;height:1.25em}
@@ -134,7 +134,7 @@ section{margin:auto;width:min(470px,100%);padding:19px 21px 23px}
 </div>
 <div id="play" hidden><div id="score">已躲过 <b id="pts">0</b> 刀</div><div id="meter"><span id="phase">龙丽</span><i><b id="rage"></b></i><span id="time"></span></div><div id="dock"><div id="energy"><div><span id="label">欠揍值</span><span id="count"></span></div><i class="fuel"><b id="fill"></b></i></div><button id="cast" aria-label="释放那咋了">那咋了</button></div></div>
 <div id="shade" hidden><section role="dialog" aria-modal="true" aria-labelledby="caption"><h2 id="caption"></h2><div id="body"></div><button class="primary" id="go"></button><div class="line"><button id="home">回到首页</button><button id="again">重新开始</button></div></section></div>
-<script>'use strict'
+<script>(function(){'use strict'
 const $=i=>document.getElementById(i),canvas=$('world'),c=canvas.getContext('2d'),bg=document.createElement('canvas'),g=bg.getContext('2d')
 const ink='#14295a',tau=Math.PI*2,sin=Math.sin,cos=Math.cos,clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),rnd=Math.random
 const ll=new Image(),pig=new Image()
@@ -144,12 +144,26 @@ const pink=new Path2D('M580 215L849 1H1260Q1242 84 1154 72L1126 228C1422 287 147
 let W,H,U,ratio,clock=0,mode='menu',x,base,bossX,bossY,pw,bw,left,right,heroY,range,dpr
 function ellipse(k,x,y,rx,ry,color){k.fillStyle=color;k.beginPath();k.ellipse(x,y,rx,ry,0,0,tau);k.fill()}
 function poly(k,color,...a){k.fillStyle=color;k.beginPath();for(let i=0;i<a.length;i+=2)k.lineTo(a[i],a[i+1]);k.closePath();k.fill()}
-function box(k,x,y,w,h,r,color,stroke='',lw=1){k.beginPath();k.roundRect(x,y,w,h,r);k.fillStyle=color;k.fill();if(stroke){k.strokeStyle=stroke;k.lineWidth=lw;k.stroke()}}
+function box(k,x,y,w,h,r,color,stroke='',lw=1){k.beginPath()
+ if(typeof k.roundRect==='function')k.roundRect(x,y,w,h,r)
+ else{
+  // Older embedded browsers lack Canvas roundRect.
+  if(w<0){x+=w;w=-w}
+  if(h<0){y+=h;h=-h}
+  r=Math.max(0,Math.min(r,w/2,h/2))
+  k.moveTo(x+r,y)
+  k.arcTo(x+w,y,x+w,y+h,r)
+  k.arcTo(x+w,y+h,x,y+h,r)
+  k.arcTo(x,y+h,x,y,r)
+  k.arcTo(x,y,x+w,y,r)
+  k.closePath()
+ }
+ k.fillStyle=color;k.fill();if(stroke){k.strokeStyle=stroke;k.lineWidth=lw;k.stroke()}}
 function text(s,x,y,size,col=ink,stroke='',lw=3){c.font='1000 '+size+'px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)}
 function star(k,x,y,r,col){poly(k,col,x-r,y,x-r*.23,y-r*.24,x,y-r*1.46,x+r*.23,y-r*.24,x+r,y,x+r*.23,y+r*.24,x,y+r*1.46,x-r*.23,y+r*.24)}
 function resize(){
  const oldLeft=left,oldRight=right
- W=innerWidth;H=innerHeight;ratio=W/H;U=Math.min(W,H);dpr=Math.min(2,devicePixelRatio||1)
+ W=window.innerWidth||document.documentElement.clientWidth||360;H=window.innerHeight||document.documentElement.clientHeight||640;ratio=W/H;U=Math.min(W,H);dpr=Math.min(2,devicePixelRatio||1)
  for(const a of [canvas,bg]){a.width=Math.ceil(W*dpr);a.height=Math.ceil(H*dpr);a.getContext('2d').scale(dpr,dpr)}
  pw=Math.min(96,Math.max(39,Math.min(W*.145,H*.115)));bw=pw*1.28
  range=Math.min(W,H*1.4);left=(W-range+pw)/2;right=W-left;heroY=Math.min(.813*H,H-(H>550?87:52)-pw*.56);base=.66*H;bossY=Math.min(H*.34,Math.max((H>550?85:40)+bw*.6,.225*H))
@@ -336,7 +350,7 @@ function hud(){
 function setText(id,v){if($(id).textContent!==String(v))$(id).textContent=v}
 function meters(){
  $('energy').style.textShadow=stage===4?'0 1px 2px white,0 0 5px white':''
- setText('phase',training?'大招试炼':stages[stage]);setText('time',training?(attack?.count||0)+' / 18':Math.floor(t)+' 秒')
+ setText('phase',training?'大招试炼':stages[stage]);setText('time',training?(attack&&attack.count||0)+' / 18':Math.floor(t)+' 秒')
  $('rage').style.width=(stage===4&&!attack.tired&&attack.count>0?100*(18-attack.count+1)/18:rage)+'%'
  setText('label',chargeEnd>t?'无敌 '+(chargeEnd-t).toFixed(1)+'s':energy>=100?(W>600?'可释放 · 空格':'可以释放！'):'欠揍值')
  setText('count',energy+' / 100');$('fill').style.width=energy+'%'
@@ -440,7 +454,7 @@ function pick(i){
  if(id===7){if(hearts<cap())hearts++;else shield=Math.max(1,shield)}
  if(id===8)energy=100
  if(id===9)shield=2
- if(!secret)fishRun=talents[id]?.[4]?fishRun+1:0
+ if(!secret)fishRun=talents[id]&&talents[id][4]?fishRun+1:0
  if(fishRun===3&&!secret){secret=true;say('猪猪为什么不能摸鱼！',2.5)}
  else say(id<7?'获得 · '+ability(id):'群友加餐！',1.15)
  invul=Math.max(invul,.65);view('playing');chirp(480,820)
@@ -492,12 +506,12 @@ function patrol(){
 }
 
 function fire(start,end,kind='aim',lead=.58,flight=1,extra={}){
- let boost=attack?.strong?1:0, speed=1+.0018*rage+.14*boost
+ let boost=attack&&attack.strong?1:0, speed=1+.0018*rage+.14*boost
  // Minimum visible tell. Falling rows keep enough time to cross most of the field.
  let minTell=kind==='rain'?.73:kind==='patrol'?.52:.38
  let delay=Math.max(lead,minTell*pace())*(1+.2*lv[6])
  if(kind==='rain'&&stage!==4)delay=Math.max(delay,pace()*1.5-flight/speed)
- shots.push({start,end,kind,delay,age:0,time:flight/speed,q:0,size:1+.0021*rage+.18*boost,near:false,done:false,...extra})
+ shots.push(Object.assign({start,end,kind,delay,age:0,time:flight/speed,q:0,size:1+.0021*rage+.18*boost,near:false,done:false},extra))
 }
 function rain(n){
  let count=clamp(Math.floor((right-left)/(pw*1.15)),4,10),safe=Math.floor(rnd()*count)
@@ -860,7 +874,7 @@ function drawBoss(z){
  }
  if(line&&world>=clones){
  let side=a>W/2?-1:1,sz=Math.min(z,W*.38/(line.length+1)),dx=(line.length+1)*sz*.5+w*.53
- if(attack?.type==='rain')text(line,W/2,b+bw*.61,z,'#cf2539','white',4)
+ if(attack&&attack.type==='rain')text(line,W/2,b+bw*.61,z,'#cf2539','white',4)
  else if(ult)bubble(line,W/2,b+w*.7,sz,1,true)
  else if(a+side*dx>0&&a+side*dx<W)bubble(line,a+side*dx,b,sz,-side,true)
  }else if(line)text(line,W/2,b+bw*.64,z,'#d52345','white',4)
@@ -942,13 +956,23 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys.delete(e.code))
 canvas.onpointerdown=e=>{
  if(mode!=='playing'||pointer!==null)return
- pointer=e.pointerId;canvas.setPointerCapture(pointer);goal=e.clientX
+ pointer=e.pointerId;goal=e.clientX
+ try{canvas.setPointerCapture(pointer)}catch(_){}
 }
 canvas.onpointermove=e=>{if(mode==='playing'&&pointer===e.pointerId)goal=e.clientX}
-canvas.onlostpointercapture=()=>{pointer=null}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerId===pointer)pointer=null}
+if(!window.PointerEvent){
+ const touchMove=e=>{
+  if(mode!=='playing'||!e.touches.length)return
+  goal=e.touches[0].clientX
+  if(e.cancelable)e.preventDefault()
+ }
+ canvas.addEventListener('touchstart',touchMove,{passive:false})
+ canvas.addEventListener('touchmove',touchMove,{passive:false})
+}
 window.onblur=()=>{keys.clear();pause()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('resize',resize)
 resize();view('menu');requestAnimationFrame(frame)
-</script>
+})();</script>
 </body></html>
